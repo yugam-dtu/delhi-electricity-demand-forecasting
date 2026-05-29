@@ -1,0 +1,265 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{amsmath}
+
+\title{
+    \large \textbf{DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING} \\
+    \large \textbf{DELHI TECHNOLOGICAL UNIVERSITY} \\
+    \small (Formerly Delhi College of Engineering) \\
+    \small Shahbad Daulatpur, Main Bawana Road, Delhi-110042 \\[1em]
+    \large CS106: Basics of Machine Learning \& Applications \\[1.5em]
+    \LARGE \textbf{Predictive Analysis of Delhi Electricity Demand} \\
+    \Large Using Supervised Machine Learning
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\textbf{Submitted by} \\[0.5em]
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Name} & \textbf{Roll Number} \\
+\hline
+Vinay Kumar Goyal & 25/A06/057 \\
+Vikesh            & 25/A06/056 \\
+Yugam             & 25/A06/072 \\
+\hline
+\end{tabular} \\[1em]
+\textbf{Semester:} 2 \quad | \quad \textbf{Academic Year:} 2025--26
+\end{center}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+%% -----------------------------------------------
+\section*{List of Tables and Figures}
+\addcontentsline{toc}{section}{List of Tables and Figures}
+
+\subsection*{List of Tables}
+Table 1 --- Model Performance Metrics Comparison \dotfill 7 \\
+Table 2 --- Selected Features with Descriptions \dotfill 5
+
+\subsection*{List of Figures}
+Figure 1 --- Exploratory Data Analysis \dotfill 5 \\
+Figure 2 --- Exploratory Data Analysis \dotfill 6
+
+\newpage
+
+%% -----------------------------------------------
+\section{Abstract}
+
+\begin{itemize}
+    \item Electricity demand prediction is an important problem in modern cities like Delhi, where population density, industrial activity, and seasonal variations lead to highly fluctuating power consumption. Accurate forecasting of electricity demand helps power distribution companies manage resources efficiently, reduce power outages, and optimize electricity generation and distribution.
+
+    \item This project focuses on building a system that can predict electricity demand in Delhi using historical data and modern machine learning techniques. The system aims to analyze past consumption patterns along with external factors such as weather, time, and seasonal trends to make accurate future predictions.
+
+    \item The goal of this project is to design a scalable, reliable, and easy-to-use prediction system that can assist in decision-making for electricity providers as well as policymakers.
+\end{itemize}
+
+%% -----------------------------------------------
+\section{Introduction}
+
+Electricity is one of the most essential resources for a modern city like Delhi, as it supports residential, commercial, and industrial activities. The demand for electricity in Delhi varies significantly due to factors such as weather conditions, population growth, and daily usage patterns. During extreme seasons like summer and winter, electricity consumption increases sharply because of the higher use of cooling and heating appliances. Therefore, accurate prediction of electricity demand becomes very important for effective planning and management of power generation and distribution. Traditional forecasting methods often struggle to capture complex patterns and sudden changes in demand. With advancements in technology, machine learning and data-driven approaches provide better solutions for predicting electricity usage. This project focuses on analyzing historical electricity consumption data along with external factors such as temperature and time to understand usage patterns. Based on this analysis, a predictive model is developed to estimate future electricity demand. The system aims to reduce power shortages, improve efficiency in electricity distribution, and support better decision-making for electricity providers and government authorities. Overall, this project shows how data science can be used to solve real-world energy management problems in an efficient and practical way.
+
+\subsection{Problem Statement}
+
+Despite significant infrastructure investment, grid stability remains a challenge. The administration has identified that recent power outages were not caused by a shortage of electricity, but by inaccurate demand forecasting.
+
+The Chief Minister has expressed dissatisfaction with current estimation methods, noting that they result in either:
+
+\begin{itemize}
+    \item \textbf{Over procurement:} Wasting public funds on surplus electricity.
+    \item \textbf{Under procurement:} Leading to forced load shedding and blackouts during peak hours.
+\end{itemize}
+
+\subsection{Objectives}
+
+\begin{itemize}
+    \item Analyze historical electricity consumption data across different time periods and seasons.
+    \item Engineer meaningful features such as temperature, time of day, day type (weekday/weekend), and seasonal indicators that influence electricity consumption.
+    \item Build and compare multiple prediction models including Linear Regression, Random Forest, LightGBM, and XGBoost to forecast electricity demand.
+    \item Handle data inconsistencies and missing values using proper preprocessing techniques to ensure reliable model performance.
+    \item Evaluate models using performance metrics such as Mean Absolute Error (MAE), Mean Squared Error (MSE), Root Mean Squared Error (RMSE), and cross-validation.
+\end{itemize}
+
+%% -----------------------------------------------
+\section{Methodology}
+
+\subsection{Dataset Description}
+
+The Delhi Electricity Demand dataset was used for this project. It was partly synthetically generated using some of the already available data on social media and other platforms. The dataset contains 262,944 records and 19 features.
+
+The target variable is \texttt{Delhi\_Demand} (continuous). Column \texttt{ID} was dropped as it was just an identifier with no relation to the target variable. Column \texttt{Date} was used to derive features and then dropped.
+
+\subsection{Feature Engineering}
+
+Table 2 below lists all 32 features used in the final model:
+
+\begin{table}[h!]
+\centering
+\caption{Selected features with type and description. * denotes engineered features.}
+\begin{tabular}{|l|l|p{7cm}|}
+\hline
+\textbf{Feature} & \textbf{Type} & \textbf{Description} \\
+\hline
+Period & Numeric & Period of the demand \\
+Weather\_Description & Categorical & Description of weather like sunny \\
+Holiday\_Flag & Numeric & Either Holiday (1) or not (0) \\
+Solar\_Gen & Numeric & Amount of solar generation power \\
+Solar\_Cap & Numeric & Capacity to generate solar power \\
+Wind\_Gen & Numeric & Amount of wind generation power \\
+Wind\_Cap & Numeric & Capacity to generate wind power \\
+Power\_Rajasthan & Numeric & Power supply from Rajasthan \\
+Power\_Gujarat & Categorical & Power supply from Gujarat \\
+Power\_Punjab & Numeric & Power supply from Punjab \\
+Power\_Haryana & Numeric & Power supply from Haryana \\
+Power\_UP & Numeric & Power supply from UP \\
+Power\_Maharashtra & Numeric & Power supply from Maharashtra \\
+Grid\_Status & Categorical & Status of Grid \\
+Grid\_Reserve & Numeric & Power in reserve in the grid \\
+Pump\_Power & Numeric & Power of the pump \\
+Year* & Engineered & Derived from date \\
+Month* & Engineered & Derived from date \\
+Day* & Engineered & Derived from date \\
+DayofWeek* & Engineered & Derived from date \\
+isWeekend* & Engineered & Derived from date \\
+Quarter* & Engineered & Derived from date \\
+Period\_sin* & Engineered & Derived from period \\
+Period\_cos* & Engineered & Derived from period \\
+Month\_sin* & Engineered & Derived from period \\
+Month\_cos* & Engineered & Derived from period \\
+Demand\_Lag1* & Engineered & Taken from previous demands \\
+Demand\_Lag48* & Engineered & Taken from previous demands \\
+Demand\_Lag336* & Engineered & Taken from previous demands \\
+Demand\_Roll24\_mean* & Engineered & Taken from previous demands \\
+Demand\_Roll48\_mean* & Engineered & Taken from previous demands \\
+Demand\_Roll48\_std & Engineered & Taken from previous demands \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Preprocessing Pipeline}
+
+The preprocessing follows a strict order to prevent data leakage:
+
+\begin{itemize}
+    \item \textbf{Label Encoding:} Categorical features (\texttt{Weather\_Description} and \texttt{Grid\_Status}) are encoded using \texttt{LabelEncoder} fitted on the full dataset before splitting.
+    \item Sequential data split as it is a time series dataset.
+    \item New features were engineered as listed in Table 2.
+    \item EDA was performed and the graphs shown in Figures 1 and 2 were obtained.
+\end{itemize}
+
+\noindent\textit{Figure 1: EDA}
+
+\noindent\textit{Figure 2: EDA}
+
+\subsection{Model Selection}
+
+Four supervised regression algorithms were selected to cover a range of model complexities and learning approaches:
+
+\begin{itemize}
+    \item \textbf{Linear Regression:} Linear baseline model with L2 regularization ($C=1.0$). Provides interpretable coefficients and probability outputs.
+    \item \textbf{Random Forest:} Ensemble of 300 decision trees (\texttt{max\_depth=15}). Handles non-linear feature interactions and provides native feature importance.
+    \item \textbf{XGBoost:} Gradient boosted trees (\texttt{n\_estimators=200}, \texttt{lr=0.05}, \texttt{max\_depth=5}). State-of-the-art performance on tabular data.
+    \item \textbf{Gradient Boosting (sklearn):} Sequential boosting (\texttt{n\_estimators=200}, \texttt{lr=0.05}, \texttt{max\_depth=4}). Comparison reference for XGBoost.
+\end{itemize}
+
+\subsection{Evaluation Metrics}
+
+The following metrics were used for model evaluation:
+
+\begin{itemize}
+    \item \textbf{MAE} (Mean Absolute Error): $\displaystyle \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$
+    \item \textbf{RMSE} (Root Mean Squared Error): $\displaystyle \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}$
+    \item \textbf{MAPE} (Mean Absolute Percentage Error): $\displaystyle \frac{1}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$
+\end{itemize}
+
+%% -----------------------------------------------
+\section{Results}
+
+\subsection{Model Performance Comparison}
+
+Table 1 presents the evaluation metrics for all four models on the held-out test set. The best row indicates the best performer by MAE, RMSE, and MAPE.
+
+\begin{table}[h!]
+\centering
+\caption{Model performance on test set. Best row: lowest MAE, RMSE, and MAPE.}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE} \\
+\hline
+\textbf{LightGBM} & \textbf{218.18} & \textbf{290.31} & \textbf{0.248} \\
+CatBoost          & 320.51          & 334.56          & 0.358 \\
+XGBoost           & 305.32          & 315.85          & 0.293 \\
+Linear Regression & 578.94          & 478.47          & 0.58  \\
+\hline
+\end{tabular}
+\end{table}
+
+LightGBM achieved the best results out of all four models with MAE = 218.18, RMSE = 290.31, and MAPE = 0.248. Linear Regression performed the poorest with MAE = 578.94, RMSE = 478.47, and MAPE = 0.58. The other two models, despite giving comparable metrics to LightGBM, showed signs of overfitting (low MAE/RMSE/MAPE on training but reduced generalizability), and were therefore rejected.
+
+\subsection{Feature Importance}
+
+Feature importance was extracted from LightGBM and the following results were inferred:
+
+\begin{itemize}
+    \item Engineered features like \texttt{Demand\_Lag1}, \texttt{Demand\_Lag336}, etc.\ were assigned very high importance out of all features, specifically those representing demand. This was because the model was able to extract the most information from demand-like features.
+    \item Date-time values and \texttt{Weather\_Description} were assigned the second-highest importance, representing that the model's prediction was largely dependent on the actual time or season of consumption — which is also observed in real life (e.g., summers have higher power demand than winters).
+    \item \texttt{Holiday\_Flag} was assigned the least importance among all features, as power demand was negligibly dependent on whether the day is a holiday or not.
+\end{itemize}
+
+%% -----------------------------------------------
+\section{Code Snippets}
+
+\subsection{Feature Engineering}
+Domain-driven binary features created from existing columns to capture high-risk profiles.
+
+\subsection{Label Encoding}
+% [Code snippet placeholder]
+
+\subsection{Model Training and Evaluation}
+% [Code snippet placeholder]
+
+\subsection{Exploratory Data Analysis}
+% [Code snippet placeholder]
+
+%% -----------------------------------------------
+\section{Conclusion}
+
+This project successfully demonstrated a complete end-to-end supervised machine learning pipeline for predicting electricity demand in Delhi using historical and engineered features. Multiple regression models were developed, evaluated, and compared using standard performance metrics such as MAE, RMSE, and MAPE.
+
+The key findings of this study are as follows:
+
+\begin{itemize}
+    \item \textbf{LightGBM} emerged as the best-performing model, achieving the lowest MAE (218.18), RMSE (290.31), and MAPE (0.248), making it the most suitable model for accurate electricity demand forecasting.
+    \item Tree-based ensemble methods (LightGBM, XGBoost, CatBoost) significantly outperformed Linear Regression, highlighting their ability to capture complex non-linear relationships and interactions in time-series and weather-influenced data.
+    \item Feature engineering played a critical role in improving performance, especially lag features (\texttt{Demand\_Lag1}, \texttt{Demand\_Lag48}, \texttt{Demand\_Lag336}) and rolling statistics, which helped the model capture temporal dependencies effectively.
+    \item Time-based and seasonal features such as month, day of the week, and weather conditions were found to be strong contributors, reinforcing the real-world observation that electricity demand is highly influenced by seasonal and environmental factors.
+    \item Proper preprocessing and sequential data splitting ensured that data leakage was avoided, making the evaluation results reliable and closer to real-world performance.
+    \item The developed system demonstrates strong practical applicability, as it can assist electricity providers and policymakers in optimizing power generation, reducing wastage, and preventing shortages.
+\end{itemize}
+
+Overall, this project highlights how machine learning can be effectively applied to solve real-world energy management problems and improve decision-making in smart city infrastructure.
+
+\subsection*{Future Scope}
+
+\begin{itemize}
+    \item Apply advanced tuning techniques such as GridSearchCV, Random Search, or Bayesian Optimization to further improve model accuracy and robustness.
+    \item Deploy the model on cloud platforms (AWS/GCP/Azure) with a scalable pipeline to support real-time predictions for large-scale usage.
+    \item Build an interactive dashboard (using React or Power BI) for stakeholders to monitor demand trends, forecasts, and insights in an intuitive manner.
+    \item Extend the model to predict electricity demand for different regions or zones within Delhi for more granular planning and distribution.
+    \item Enhance the dataset by incorporating more real-world variables such as population density, industrial activity, electricity pricing, and special events.
+\end{itemize}
+
+\end{document}

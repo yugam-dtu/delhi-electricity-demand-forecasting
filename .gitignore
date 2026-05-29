@@ -33,11 +33,6 @@ data/*.xlsx
 *.model
 *.h5
 
-# Plots and graphics (except standard documentation assets if any)
-plots/*.png
-plots/*.jpg
-plots/*.pdf
-
 # OS/IDE
 .DS_Store
 .vscode/

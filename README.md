@@ -105,20 +105,32 @@ This will:
 
 ## 📈 Model Performance & Results
 
-Evaluating models on the sequential test set yielded the following metrics:
+### 1. Original Dataset Results (from Academic Report)
+These are the evaluation metrics reported in the original project report on the held-out test set:
 
 | Model | MAE (MW) | RMSE (MW) | MAPE |
 | :--- | :---: | :---: | :---: |
 | **LightGBM** | **218.18** | **290.31** | **0.248** |
 | XGBoost | 305.32 | 315.85 | 0.293 |
 | CatBoost | 320.51 | 334.56 | 0.358 |
-| Random Forest | 345.20 | 362.45 | 0.380 |
 | Linear Regression | 578.94 | 478.47 | 0.580 |
 
+### 2. Local Pipeline Results (on Generated Mock Dataset)
+These are the actual metrics achieved by running the local pipeline orchestrator (`python main.py`) using the synthetic 15-year dataset:
+
+| Model | Val MAE | Val RMSE | Val MAPE | Test MAE | Test RMSE | Test MAPE |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **LightGBM** | **117.72** | **153.46** | **0.0653** | **116.19** | **151.91** | **0.0666** |
+| XGBoost | 125.17 | 163.61 | 0.0693 | 123.15 | 161.22 | 0.0704 |
+| Random Forest | 126.82 | 168.62 | 0.0698 | 123.77 | 164.55 | 0.0704 |
+| CatBoost | 127.14 | 165.56 | 0.0707 | 125.51 | 163.52 | 0.0720 |
+| Linear Regression | 172.32 | 224.15 | 0.0962 | 166.57 | 217.21 | 0.0964 |
+
 ### Key Findings
-1. **LightGBM** outperforms all other models, achieving the lowest Mean Absolute Error of **218.18 MW** and Mean Absolute Percentage Error of **24.8%**.
-2. **Lag Features** (especially same-time-last-week `Demand_Lag336` and same-time-yesterday `Demand_Lag48`) carry the highest predictive importance.
-3. **Seasonal factors** (summer cooling load vs. winter heating load) are accurately captured by weather description and cyclical month transformations.
+1. **LightGBM** consistently emerges as the best-performing model across both datasets, achieving the lowest MAE and MAPE.
+2. **Lag Features** (specifically `Demand_Lag336` representing last week's demand and `Demand_Lag48` representing yesterday's demand) carry the highest predictive importance in the tree-based models.
+3. **Temporal and Seasonal Variables** (such as weather conditions and cyclical month transformations) are correctly prioritized by the models, aligning with real-world energy consumption peaks during summers and winters.
+
 
 ---
 
